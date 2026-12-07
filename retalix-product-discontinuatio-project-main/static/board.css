@@ -1,0 +1,51 @@
+@font-face { font-family: "Raleway"; src: url("./Raleway.ttf") format("truetype"); font-style: normal; font-weight: 100 900; font-display: swap }
+* { box-sizing: border-box }
+:root { color-scheme: light; --ink: #291f23; --red: #b91636; --line: #e4d9d9; --blush: #fae4e5 }
+body { margin: 0; background: #faf7f4; color: var(--ink); font: 1rem/1.55 "Raleway", system-ui, sans-serif }
+header { background: white; border-bottom: 1px solid var(--line) }
+.bar, main { max-width: 76rem; margin: auto; padding-inline: clamp(1rem,4vw,3rem) }
+.bar, nav, .heading, .actions { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap }
+.bar, .heading { justify-content: space-between }
+.bar { padding-block: .8rem }
+.brand { font-weight: bold; font-size: 2.15rem; letter-spacing: -.07em; text-decoration: none; color: var(--ink) }
+.brand span, .score { color: var(--red) }
+nav a, button { border-radius: 999px; padding: .6rem 1rem; text-decoration: none; font-weight: 650; color: var(--ink) }
+nav a:hover, .secondary:hover { background: var(--blush) }
+nav [aria-current] { background: var(--ink); color: white }
+main { padding-bottom: 4rem }
+.hero { padding: clamp(2rem,5vw,4.5rem) 0 2rem }
+h1,h2,p,figure { margin: 0 }
+h1 { font-size: clamp(2.7rem,6vw,5.4rem); letter-spacing: -.055em; line-height: 1.04 }
+h2 { font-size: 1.7rem; letter-spacing: -.035em; line-height: 1.15 }
+p { margin-top: .8rem; overflow-wrap: anywhere }
+.hero p,.muted { color: #665b60 }
+.layout,.gallery,.fields { display: grid; gap: 1rem; align-items: start }
+.layout { grid-template-columns: 1.5fr 1fr }
+.card { min-width: 0; padding: clamp(1.25rem,3vw,2.2rem); background: white; border: 1px solid var(--line); border-radius: 1.6rem }
+.tint,.card:has(#prediction) { background: var(--blush); border-color: transparent }
+.fields,.gallery { grid-template-columns: repeat(2,minmax(0,1fr)) }
+.fields,.actions,.scroll { margin-top: 1.5rem }
+label,figcaption { font-weight: 650 }
+input,select { font: inherit; border: 1px solid #b7a8ac; border-radius: .75rem; padding: .65rem; background: white; color: var(--ink) }
+.fields input,.fields select { display: block; width: 100%; margin-top: .35rem }
+button { font: inherit; font-weight: 650; background: var(--red); color: white; border: 0; cursor: pointer }
+button:hover { background: #96132d }
+button:disabled { opacity: .65 }
+.secondary,small { background: #f4edef; color: var(--ink) }
+.score,.lead { font-size: clamp(2rem,4vw,3.2rem); line-height: 1.1 }
+meter,img { width: 100% }
+.decision,figcaption { font-weight: bold }
+.error { color: #981029 }
+.scroll { overflow: auto }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums }
+td,th { text-align: right; padding: .85rem .6rem; border-bottom: 1px solid var(--line) }
+th:first-child { text-align: left }
+thead { background: #f8f2ef }
+small { display: inline-block; padding: .15rem .55rem; border-radius: 999px }
+.section-title { margin: 2rem 0 1rem }
+figcaption { margin-top: .7rem }
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,.scroll:focus-visible { outline: 3px solid #863750; outline-offset: 3px }
+.skip { position: absolute; left: 1rem; top: -5rem; background: white; padding: .6rem }
+.skip:focus { top: 0 }
+@media (max-width: 720px) { .layout,.gallery { grid-template-columns: 1fr } }
+@media (max-width: 480px) { .fields { grid-template-columns: 1fr } nav a { padding: .5rem .65rem } }

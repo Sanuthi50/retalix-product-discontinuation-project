@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% set title = "Deployment report" %}
+{% set description = "Review the active model and saved evaluation charts." %}
+{% block content %}
+  <section class="card tint"><h2>Active model</h2><p class="lead">{{ model_name }}</p><p>{{ deployment.version }}</p><p>Review threshold <strong>{{ deployment.threshold }}</strong></p></section>
+<h2 class="section-title">Saved charts</h2>
+<div class="gallery">
+{% for chart in charts %}
+  {% set label = chart.stem.replace('_', ' ').capitalize().replace('Roc', 'ROC') %}
+  <figure class="card"><a href="{{ url_for('charts', path=chart.name) }}"><img loading="lazy" src="{{ url_for('charts', path=chart.name) }}" alt="Open full-size {{ label|lower }} chart"></a><figcaption>{{ label }}</figcaption></figure>
+{% else %}<p>No charts have been generated yet.</p>{% endfor %}
+</div>
+{% endblock %}

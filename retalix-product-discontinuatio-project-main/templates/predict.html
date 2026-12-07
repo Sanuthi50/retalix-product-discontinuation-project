@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% set title = "Product predictor" %}
+{% set description = "Estimate discontinuation risk before the next catalogue refresh." %}
+{% block content %}
+<div class="layout">
+  <section class="card" aria-labelledby="inputs">
+    <h2 id="inputs">Product snapshot</h2>
+    <form id="prediction-form">
+      <div class="fields">
+        <label>Sale price incl. VAT (£)<input name="SalePriceIncVAT" type="number" min="0" step="any" required></label>
+        <label>Forecast units per week<input name="ForecastPerWeek" type="number" min="0" step="any" required></label>
+        <label>Actual units per week<input name="ActualsPerWeek" type="number" min="0" step="any" required></label>
+        <label>Weeks until refresh<input name="weeks" type="number" min="1" max="24" step="1" required></label>
+        <label>Sourcing<select name="DIorDOM" required><option value="">Select sourcing</option><option value="DI">Direct import</option><option value="DOM">Domestic</option></select></label>
+        <label>Seasonal product<select name="Seasonal" required><option value="">Select seasonality</option><option value="true">Yes</option><option value="false">No</option></select></label>
+        <label>Level 2 hierarchy code<input name="HierarchyLevel2" type="number" step="1" required></label>
+      </div>
+      <div class="actions">
+        <button id="predict" type="submit">Get prediction</button>
+        {% if example %}
+        <button class="secondary" id="example" type="button" data-values='{{ example | tojson }}'>Use example</button>
+        {% endif %}
+      </div>
+    </form>
+  </section>
+  <section class="card" aria-labelledby="prediction">
+    <h2 id="prediction">Prediction</h2>
+    <p class="muted" id="message" role="status">Enter a product snapshot to estimate its discontinuation risk.</p>
+    <div id="result" hidden>
+      <p class="score" id="score"></p>
+      <meter id="risk-meter" min="0" max="1" aria-label="Discontinuation risk score"></meter>
+      <p class="decision" id="decision"></p>
+      <p class="muted" id="model-version"></p>
+      <p class="muted">Use this score to guide replenishment review.</p>
+    </div>
+  </section>
+</div>
+<script>
+const form = document.querySelector('#prediction-form');
+const message = document.querySelector('#message');
+const result = document.querySelector('#result');
+const example = document.querySelector('#example');
+
+function showMessage(text, error = false) {
+  message.hidden = !text;
+  message.textContent = text;
+  message.classList.toggle('error', error);
+}
+function resetResult() {
+  result.hidden = true;
+  showMessage('Get a prediction for the current snapshot.');
+}
+form.addEventListener('input', resetResult);
+example?.addEventListener('click', () => {
+  const values = JSON.parse(example.dataset.values);
+  for (const [name, value] of Object.entries(values)) form.elements.namedItem(name).value = value;
+  resetResult();
+});
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const fields = new FormData(form);
+  const product = {
+    SalePriceIncVAT: Number(fields.get('SalePriceIncVAT')),
+    ForecastPerWeek: Number(fields.get('ForecastPerWeek')),
+    ActualsPerWeek: Number(fields.get('ActualsPerWeek')),
+    WeeksOut: -Number(fields.get('weeks')),
+    Seasonal: fields.get('Seasonal') === 'true',
+    DIorDOM: fields.get('DIorDOM'),
+    HierarchyLevel2: Number(fields.get('HierarchyLevel2'))
+  };
+  result.hidden = true;
+  showMessage('Getting prediction…');
+  for (const field of form.elements) field.disabled = true;
+  try {
+    const response = await fetch('{{ url_for("predict") }}', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({products: [product]})
+    });
+    if (response.status === 422) throw new Error('Check the product fields and try again.');
+    if (!response.ok) throw new Error('The prediction service is unavailable. Try again shortly.');
+    const data = await response.json();
+    const prediction = data.predictions[0];
+    const score = prediction.discontinuation_probability;
+    document.querySelector('#score').textContent = (100 * score).toFixed(2) + '%';
+    document.querySelector('#risk-meter').value = score;
+    const decision = document.querySelector('#decision');
+    decision.textContent = prediction.discontinue ? 'Flagged for discontinuation review' : 'Below the discontinuation cutoff';
+    decision.className = 'decision ' + (prediction.discontinue ? 'review' : 'keep');
+    document.querySelector('#model-version').textContent = 'Model version ' + data.model_version;
+    result.hidden = false;
+    showMessage('Discontinuation risk score');
+  } catch (error) {
+    showMessage(error instanceof TypeError ? 'Could not reach the prediction service. Check the connection and try again.' : error.message, true);
+  } finally {
+    for (const field of form.elements) field.disabled = false;
+  }
+});
+</script>
+{% endblock %}
